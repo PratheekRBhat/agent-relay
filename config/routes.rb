@@ -3,7 +3,10 @@ require Rails.root.join("app/tools/agent_relay/mcp/server")
 
 Rails.application.routes.draw do
   mount AgentRelay::Mcp::Server.transport => "/mcp"
-  resources :work_items
+  resources :work_items do
+    resources :comments, controller: "work_item_comments", only: [:index, :create]
+  end
+  resources :work_item_comments, only: [:show, :update, :destroy]
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
