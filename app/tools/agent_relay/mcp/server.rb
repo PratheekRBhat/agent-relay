@@ -16,10 +16,17 @@ module AgentRelay
           name: "agent-relay",
           title: "Agent Relay",
           version: "0.1.0",
-          instructions: "Use these tools to coordinate local cross-service agent work items.",
-          tools: [PingTool],
-        )
-      end
+        instructions: "Use these tools to coordinate local cross-service agent work items.",
+        tools: [
+          PingTool,
+          CreateWorkItemTool,
+          ListWorkItemsTool,
+          UpdateWorkItemTool,
+          AddCommentTool,
+          ListCommentsTool,
+        ],
+      )
     end
   end
+end
 end
