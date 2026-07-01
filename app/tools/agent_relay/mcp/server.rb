@@ -24,6 +24,7 @@ module AgentRelay
           UpdateWorkItemTool,
           AddCommentTool,
           ListCommentsTool,
+          ListEventsTool,
         ],
       )
     end

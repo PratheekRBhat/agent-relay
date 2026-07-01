@@ -36,6 +36,7 @@ http://127.0.0.1:3020/mcp
 - `update_work_item`: update supplied fields and record an `updated` event.
 - `add_comment`: add a clarification, answer, or context note to a work item.
 - `list_comments`: list comments for a work item oldest first.
+- `list_events`: list audit events for a work item oldest first.
 - `ping_tool`: check that the MCP server is reachable.
 
 ## Work Item Fields

@@ -5,6 +5,7 @@ require Rails.root.join("app/tools/agent_relay/mcp/list_work_items_tool")
 require Rails.root.join("app/tools/agent_relay/mcp/update_work_item_tool")
 require Rails.root.join("app/tools/agent_relay/mcp/add_comment_tool")
 require Rails.root.join("app/tools/agent_relay/mcp/list_comments_tool")
+require Rails.root.join("app/tools/agent_relay/mcp/list_events_tool")
 require Rails.root.join("app/tools/agent_relay/mcp/server")
 
 Rails.application.routes.draw do

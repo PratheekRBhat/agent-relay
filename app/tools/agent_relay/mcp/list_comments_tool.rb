@@ -19,6 +19,8 @@ module AgentRelay
       def self.call(work_item_id:, server_context:)
         comments = WorkItem.find(work_item_id).comments.order(created_at: :asc)
         json_response(comments.map { |comment| comment_json(comment) })
+      rescue ActiveRecord::RecordNotFound => e
+        record_not_found_response(e)
       end
     end
   end

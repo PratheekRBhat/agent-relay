@@ -45,6 +45,9 @@ class McpToolsTest < ActionDispatch::IntegrationTest
 
     comments = call_tool("list_comments", work_item_id: work_item_id)
     assert_equal [comment["id"]], comments.map { |item| item["id"] }
+
+    events = call_tool("list_events", work_item_id: work_item_id)
+    assert_equal ["created", "updated"], events.map { |event| event["event_type"] }
   end
 
   test "lists expected tools" do
@@ -61,6 +64,7 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     assert_includes names, "update_work_item"
     assert_includes names, "add_comment"
     assert_includes names, "list_comments"
+    assert_includes names, "list_events"
 
     create_tool = response.parsed_body.dig("result", "tools").find { |tool| tool["name"] == "create_work_item" }
     assert_includes create_tool["description"], "Use when a service needs another service"
@@ -68,9 +72,31 @@ class McpToolsTest < ActionDispatch::IntegrationTest
       create_tool.dig("inputSchema", "properties", "owner_service", "description")
   end
 
+  test "returns mcp tool errors for invalid records" do
+    invalid = call_tool_result(
+      "create_work_item",
+      title: "",
+      description: "Missing title should fail validation.",
+      requester_service: "clientdeck",
+      owner_service: "nirikshana",
+    )
+
+    assert_equal true, invalid["isError"]
+    assert_equal "validation_failed", invalid.dig("structuredContent", "error")
+    assert_equal ["can't be blank"], invalid.dig("structuredContent", "errors", "title")
+
+    missing = call_tool_result("list_events", work_item_id: SecureRandom.uuid)
+    assert_equal true, missing["isError"]
+    assert_equal "not_found", missing.dig("structuredContent", "error")
+  end
+
   private
 
   def call_tool(name, arguments = {})
+    call_tool_result(name, arguments).fetch("structuredContent")
+  end
+
+  def call_tool_result(name, arguments = {})
     post "/mcp", params: {
       jsonrpc: "2.0",
       id: SecureRandom.uuid,
@@ -82,7 +108,7 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     }.to_json, headers: mcp_headers
 
     assert_response :success
-    response.parsed_body.dig("result", "structuredContent")
+    response.parsed_body.fetch("result")
   end
 
   def mcp_headers

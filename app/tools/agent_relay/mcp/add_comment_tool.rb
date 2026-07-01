@@ -28,7 +28,9 @@ module AgentRelay
 
         json_response(comment_json(comment))
       rescue ActiveRecord::RecordInvalid => e
-        json_response(errors: e.record.errors.to_hash)
+        record_invalid_response(e)
+      rescue ActiveRecord::RecordNotFound => e
+        record_not_found_response(e)
       end
     end
   end

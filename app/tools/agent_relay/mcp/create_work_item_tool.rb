@@ -39,7 +39,7 @@ module AgentRelay
 
         json_response(work_item_json(work_item))
       rescue ActiveRecord::RecordInvalid => e
-        json_response(errors: e.record.errors.to_hash)
+        record_invalid_response(e)
       end
     end
   end
