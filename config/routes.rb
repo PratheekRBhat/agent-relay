@@ -5,8 +5,10 @@ Rails.application.routes.draw do
   mount AgentRelay::Mcp::Server.transport => "/mcp"
   resources :work_items do
     resources :comments, controller: "work_item_comments", only: [:index, :create]
+    resources :events, controller: "work_item_events", only: [:index]
   end
   resources :work_item_comments, only: [:show, :update, :destroy]
+  resources :work_item_events, only: [:show]
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
