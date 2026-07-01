@@ -14,21 +14,17 @@ class WorkItemsController < ApplicationController
   end
 
   def create
-    work_item = WorkItem.new(work_item_params)
-
-    if work_item.save
-      render json: work_item, status: :created
-    else
-      render json: { errors: work_item.errors.to_hash }, status: :unprocessable_entity
-    end
+    work_item = WorkItems::Create.call(work_item_params, actor_service: actor_service)
+    render json: work_item, status: :created
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { errors: e.record.errors.to_hash }, status: :unprocessable_entity
   end
 
   def update
-    if @work_item.update(work_item_params)
-      render json: @work_item
-    else
-      render json: { errors: @work_item.errors.to_hash }, status: :unprocessable_entity
-    end
+    work_item = WorkItems::Update.call(@work_item, work_item_params, actor_service: actor_service)
+    render json: work_item
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { errors: e.record.errors.to_hash }, status: :unprocessable_entity
   end
 
   def destroy
@@ -61,5 +57,9 @@ class WorkItemsController < ApplicationController
 
   def index_filters
     params.permit(*FILTERS).to_h.compact_blank
+  end
+
+  def actor_service
+    params[:actor_service].presence
   end
 end

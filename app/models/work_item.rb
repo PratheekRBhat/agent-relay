@@ -3,6 +3,7 @@
 class WorkItem < ApplicationRecord
   belongs_to :parent, class_name: "WorkItem", optional: true
   has_many :children, class_name: "WorkItem", foreign_key: :parent_id, dependent: :nullify, inverse_of: :parent
+  has_many :events, class_name: "WorkItemEvent", dependent: :delete_all
 
   validates :title, :description, :requester_service, :owner_service, :status, :priority, :item_type, presence: true
   validates :priority, numericality: { only_integer: true }

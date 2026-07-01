@@ -5,16 +5,18 @@ require "test_helper"
 class WorkItemsTest < ActionDispatch::IntegrationTest
   test "crud lifecycle" do
     assert_difference("WorkItem.count", 1) do
-      post work_items_path, params: {
-        work_item: {
-          title: "Add health score",
-          description: "Expose health score on organisation detail.",
-          requester_service: "clientdeck",
-          owner_service: "nirikshana",
-          priority: 2,
-          payload: { endpoint: "/api/v1/organisations/:id" },
-        },
-      }, as: :json
+      assert_difference("WorkItemEvent.count", 1) do
+        post work_items_path, params: {
+          work_item: {
+            title: "Add health score",
+            description: "Expose health score on organisation detail.",
+            requester_service: "clientdeck",
+            owner_service: "nirikshana",
+            priority: 2,
+            payload: { endpoint: "/api/v1/organisations/:id" },
+          },
+        }, as: :json
+      end
     end
 
     assert_response :created
@@ -22,21 +24,29 @@ class WorkItemsTest < ActionDispatch::IntegrationTest
     assert_equal "pending", created["status"]
     assert_equal "requirement", created["item_type"]
     assert_equal({ "endpoint" => "/api/v1/organisations/:id" }, created["payload"])
+    assert_equal "created", WorkItemEvent.last.event_type
+    assert_equal "clientdeck", WorkItemEvent.last.actor_service
 
     get work_item_path(created["id"])
     assert_response :success
     assert_equal created["id"], response.parsed_body["id"]
 
-    patch work_item_path(created["id"]), params: {
-      work_item: {
-        status: "resolved",
-        resolution: { note: "Served from existing account_overview data." },
-      },
-    }, as: :json
+    assert_difference("WorkItemEvent.count", 1) do
+      patch work_item_path(created["id"]), params: {
+        actor_service: "nirikshana",
+        work_item: {
+          status: "resolved",
+          resolution: { note: "Served from existing account_overview data." },
+        },
+      }, as: :json
+    end
 
     assert_response :success
     assert_equal "resolved", response.parsed_body["status"]
     assert_equal({ "note" => "Served from existing account_overview data." }, response.parsed_body["resolution"])
+    assert_equal "updated", WorkItemEvent.last.event_type
+    assert_equal "nirikshana", WorkItemEvent.last.actor_service
+    assert_equal ["pending", "resolved"], WorkItemEvent.last.payload.dig("changes", "status")
 
     get work_items_path
     assert_response :success
