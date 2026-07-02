@@ -17,7 +17,7 @@ module AgentRelay
       annotations(destructive_hint: false, idempotent_hint: true, open_world_hint: false, read_only_hint: true)
 
       def self.call(work_item_id:, server_context:)
-        events = WorkItem.find(work_item_id).events.order(created_at: :asc, id: :asc)
+        events = ordered_events(WorkItem.find(work_item_id))
         json_response(events.map { |event| event_json(event) })
       rescue ActiveRecord::RecordNotFound => e
         record_not_found_response(e)

@@ -16,19 +16,33 @@ module AgentRelay
           name: "agent-relay",
           title: "Agent Relay",
           version: "0.1.0",
-        instructions: "Use these tools to coordinate local cross-service agent work items.",
-        tools: [
-          PingTool,
-          CreateWorkItemTool,
-          ListWorkItemsTool,
-          ClaimWorkItemTool,
-          UpdateWorkItemTool,
-          AddCommentTool,
-          ListCommentsTool,
-          ListEventsTool,
-        ],
-      )
+          instructions: "Use tools for actions, resources for shared board context, and prompts for workflow playbooks.",
+          tools: [
+            PingTool,
+            CreateWorkItemTool,
+            ListWorkItemsTool,
+            ClaimWorkItemTool,
+            UpdateWorkItemTool,
+            AddCommentTool,
+            ListCommentsTool,
+            ListEventsTool,
+          ],
+          prompts: [
+            PickNextWorkItemPrompt,
+            HandoffToServicePrompt,
+            AskForClarificationPrompt,
+            ResolveWorkItemPrompt,
+            CreateDependencyRequestPrompt,
+            SummarizeWorkItemPrompt,
+          ],
+          resources: ResourceCatalog.resources,
+          resource_templates: ResourceCatalog.resource_templates,
+        ).tap do |server|
+          server.resources_read_handler do |params|
+            ResourceCatalog.read(uri: params[:uri])
+          end
+        end
+      end
     end
   end
-end
 end

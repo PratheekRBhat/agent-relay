@@ -29,6 +29,12 @@ MCP endpoint:
 http://127.0.0.1:3020/mcp
 ```
 
+## MCP Surface
+
+Use MCP tools for actions, MCP resources for shared read-only board context, and MCP prompts for reusable workflow playbooks.
+
+Repo-local skills and docs still own service-specific implementation rules, test commands, and codebase conventions.
+
 ## MCP Tools
 
 - `create_work_item`: create a work item for another service and record a `created` event.
@@ -39,6 +45,34 @@ http://127.0.0.1:3020/mcp
 - `list_comments`: list comments for a work item oldest first.
 - `list_events`: list audit events for a work item oldest first.
 - `ping_tool`: check that the MCP server is reachable.
+
+## MCP Resources
+
+Static resources:
+
+- `agent-relay://work-items/pending`: newest pending work items across all services.
+- `agent-relay://work-items/blocked`: newest blocked work items across all services.
+- `agent-relay://status-conventions`: shared status and priority guidance.
+
+Resource templates:
+
+- `agent-relay://work-items/pending/{service}`: newest pending work items for one owner service.
+- `agent-relay://work-items/{id}`: one work item by id.
+- `agent-relay://work-items/{id}/comments`: comments for one work item, oldest first.
+- `agent-relay://work-items/{id}/events`: audit events for one work item, oldest first.
+
+All MCP resources return JSON text with MIME type `application/json`.
+
+## MCP Prompts
+
+- `pick_next_work_item`: inspect pending work, choose a suitable item, and claim it.
+- `handoff_to_service`: create a child dependency item and leave a parent handoff note.
+- `ask_for_clarification`: ask for missing context and block the work item when needed.
+- `resolve_work_item`: record structured resolution details and mark the item resolved.
+- `create_dependency_request`: create a dependency child item for another service.
+- `summarize_work_item`: summarize the current state, history, and next action for one work item.
+
+Prompts reference the existing MCP tools and resources instead of executing actions directly.
 
 ## Work Item Fields
 

@@ -23,7 +23,7 @@ module AgentRelay
       annotations(destructive_hint: false, idempotent_hint: true, open_world_hint: false, read_only_hint: true)
 
       def self.call(server_context:, **filters)
-        scope = WorkItem.where(filters.slice(*FILTERS).compact_blank).order(created_at: :desc)
+        scope = ordered_work_items(WorkItem.where(filters.slice(*FILTERS).compact_blank))
         json_response(scope.map { |work_item| work_item_json(work_item) })
       end
     end
