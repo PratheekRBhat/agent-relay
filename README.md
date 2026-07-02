@@ -20,13 +20,51 @@ bin/rails db:create db:migrate
 ## Run
 
 ```sh
-bin/rails server -b 127.0.0.1 -p 3020
+bin/rails server -b 127.0.0.1 -p 4020
 ```
 
 MCP endpoint:
 
 ```text
-http://127.0.0.1:3020/mcp
+http://127.0.0.1:4020/mcp
+```
+
+## MCP Client Setup
+
+Start Agent Relay first:
+
+```sh
+bin/rails server -b 127.0.0.1 -p 4020
+```
+
+For MCP clients that support Streamable HTTP, use:
+
+```json
+{
+  "mcpServers": {
+    "agent-relay": {
+      "type": "http",
+      "url": "http://127.0.0.1:4020/mcp"
+    }
+  }
+}
+```
+
+The same example lives in `.mcp.example.json`.
+
+Claude Code can also add it directly:
+
+```sh
+claude mcp add --transport http agent-relay http://127.0.0.1:4020/mcp
+```
+
+Quick non-mutating smoke test:
+
+```sh
+curl -sS -X POST http://127.0.0.1:4020/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
 ## MCP Surface
@@ -89,7 +127,7 @@ Prompts reference the existing MCP tools and resources instead of executing acti
 ## MCP Example
 
 ```sh
-curl -sS -X POST http://127.0.0.1:3020/mcp \
+curl -sS -X POST http://127.0.0.1:4020/mcp \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json' \
   -d '{
