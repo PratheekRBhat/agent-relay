@@ -72,4 +72,11 @@ class WorkItemCommentsTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_equal ["must be an object"], response.parsed_body.dig("errors", "metadata")
   end
+
+  test "returns json not found" do
+    get work_item_comment_path(SecureRandom.uuid)
+
+    assert_response :not_found
+    assert_equal "not_found", response.parsed_body["error"]
+  end
 end

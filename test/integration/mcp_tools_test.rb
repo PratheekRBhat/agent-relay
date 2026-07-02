@@ -21,6 +21,9 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     list = call_tool("list_work_items", owner_service: "nirikshana", status: "pending")
     assert_includes list.map { |item| item["id"] }, work_item_id
 
+    claim = call_tool("claim_work_item", id: work_item_id, owner_service: "nirikshana")
+    assert_equal "in_progress", claim["status"]
+
     update = call_tool(
       "update_work_item",
       id: work_item_id,
@@ -31,7 +34,7 @@ class McpToolsTest < ActionDispatch::IntegrationTest
 
     assert_equal "resolved", update["status"]
     assert_equal "nirikshana", WorkItemEvent.last.actor_service
-    assert_equal ["pending", "resolved"], WorkItemEvent.last.payload.dig("changes", "status")
+    assert_equal ["in_progress", "resolved"], WorkItemEvent.last.payload.dig("changes", "status")
 
     comment = call_tool(
       "add_comment",
@@ -47,7 +50,7 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     assert_equal [comment["id"]], comments.map { |item| item["id"] }
 
     events = call_tool("list_events", work_item_id: work_item_id)
-    assert_equal ["created", "updated"], events.map { |event| event["event_type"] }
+    assert_equal ["created", "updated", "updated"], events.map { |event| event["event_type"] }
   end
 
   test "lists expected tools" do
@@ -61,6 +64,7 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     names = response.parsed_body.dig("result", "tools").map { |tool| tool["name"] }
     assert_includes names, "create_work_item"
     assert_includes names, "list_work_items"
+    assert_includes names, "claim_work_item"
     assert_includes names, "update_work_item"
     assert_includes names, "add_comment"
     assert_includes names, "list_comments"

@@ -1,6 +1,12 @@
 # frozen_string_literal: true
 
 class WorkItem < ApplicationRecord
+  STATUS_PENDING = "pending"
+  STATUS_IN_PROGRESS = "in_progress"
+  STATUS_BLOCKED = "blocked"
+  STATUS_RESOLVED = "resolved"
+  STATUSES = [STATUS_PENDING, STATUS_IN_PROGRESS, STATUS_BLOCKED, STATUS_RESOLVED].freeze
+
   belongs_to :parent, class_name: "WorkItem", optional: true
   has_many :children, class_name: "WorkItem", foreign_key: :parent_id, dependent: :nullify, inverse_of: :parent
   has_many :events, class_name: "WorkItemEvent", dependent: :delete_all

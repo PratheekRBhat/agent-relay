@@ -3,7 +3,7 @@
 class WorkItemsController < ApplicationController
   FILTERS = [:owner_service, :requester_service, :status, :priority, :item_type, :parent_id].freeze
 
-  before_action :set_work_item, only: [:show, :update, :destroy]
+  before_action :set_work_item, only: [:show, :update, :destroy, :claim]
 
   def index
     render json: WorkItem.where(index_filters).order(created_at: :desc)
@@ -30,6 +30,13 @@ class WorkItemsController < ApplicationController
   def destroy
     @work_item.destroy!
     head :no_content
+  end
+
+  def claim
+    work_item = WorkItems::Claim.call(@work_item, owner_service: params.require(:owner_service), actor_service: actor_service)
+    render json: work_item
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { errors: e.record.errors.to_hash }, status: :unprocessable_entity
   end
 
   private

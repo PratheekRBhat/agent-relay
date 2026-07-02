@@ -21,6 +21,7 @@ module AgentRelay
           PingTool,
           CreateWorkItemTool,
           ListWorkItemsTool,
+          ClaimWorkItemTool,
           UpdateWorkItemTool,
           AddCommentTool,
           ListCommentsTool,

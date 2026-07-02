@@ -48,6 +48,18 @@ class WorkItemsTest < ActionDispatch::IntegrationTest
     assert_equal "nirikshana", WorkItemEvent.last.actor_service
     assert_equal ["pending", "resolved"], WorkItemEvent.last.payload.dig("changes", "status")
 
+    assert_difference("WorkItemEvent.count", 1) do
+      post claim_work_item_path(created["id"]), params: {
+        owner_service: "data-forge",
+        actor_service: "nirikshana",
+      }
+    end
+
+    assert_response :success
+    assert_equal "data-forge", response.parsed_body["owner_service"]
+    assert_equal "in_progress", response.parsed_body["status"]
+    assert_equal "nirikshana", WorkItemEvent.last.actor_service
+
     get work_items_path
     assert_response :success
     assert_includes response.parsed_body.map { |item| item["id"] }, created["id"]
@@ -72,6 +84,13 @@ class WorkItemsTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_equal ["must be an object"], response.parsed_body.dig("errors", "payload")
+  end
+
+  test "returns json not found" do
+    get work_item_path(SecureRandom.uuid)
+
+    assert_response :not_found
+    assert_equal "not_found", response.parsed_body["error"]
   end
 
   test "filters index" do

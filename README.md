@@ -33,6 +33,7 @@ http://127.0.0.1:3020/mcp
 
 - `create_work_item`: create a work item for another service and record a `created` event.
 - `list_work_items`: list newest work items first with optional exact filters.
+- `claim_work_item`: assign a work item to a service and move it to `in_progress`.
 - `update_work_item`: update supplied fields and record an `updated` event.
 - `add_comment`: add a clarification, answer, or context note to a work item.
 - `list_comments`: list comments for a work item oldest first.
@@ -44,7 +45,7 @@ http://127.0.0.1:3020/mcp
 - `requester_service`: service asking for the work, for example `clientdeck`.
 - `owner_service`: service expected to act, for example `nirikshana` or `data-forge`.
 - `actor_service`: service or agent performing an action.
-- `status`: free-form for now, commonly `pending`, `in_progress`, `blocked`, or `resolved`.
+- `status`: use `pending`, `in_progress`, `blocked`, or `resolved`.
 - `priority`: lower number means higher priority.
 - `item_type`: free-form for now, commonly `requirement`, `dependency`, `bug`, or `clarification`.
 - `parent_id`: links dependent child work to a parent item.
@@ -85,6 +86,7 @@ POST   /work_items
 GET    /work_items/:id
 PATCH  /work_items/:id
 DELETE /work_items/:id
+POST   /work_items/:id/claim
 
 GET    /work_items/:work_item_id/comments
 POST   /work_items/:work_item_id/comments
