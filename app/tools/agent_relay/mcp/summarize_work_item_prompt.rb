@@ -5,7 +5,7 @@ module AgentRelay
     class SummarizeWorkItemPrompt < WorkflowPrompt
       prompt_name "summarize_work_item"
       title "Summarize Work Item"
-      description "Guide for summarizing the current state and history of a work item."
+      description "Summarize a work item's state, history, blockers, dependencies, and next action."
       arguments [
         prompt_argument(:work_item_id, "Work item to summarize."),
       ]
@@ -19,8 +19,10 @@ module AgentRelay
             Read `agent-relay://work-items/#{work_item_id}` for the current state.
             Read `agent-relay://work-items/#{work_item_id}/comments` for discussion and clarification history.
             Read `agent-relay://work-items/#{work_item_id}/events` for the action timeline.
-            Summarize the current status, the most important completed work, open questions, active dependencies, and the next expected action.
             Use `list_work_items` with `parent_id: #{work_item_id}` if child dependencies may change the summary.
+            Format the summary with these sections: `Current state`, `Important history`, `Open questions`, `Dependencies`, `Validation or evidence`, and `Next action`.
+            Name the requester service, owner service, status, priority, and any child work item ids when available.
+            Done when a reader can understand what happened, what is blocked, and exactly who should act next without re-reading every event.
             #{repo_local_reminder}
           TEXT
         )

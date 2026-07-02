@@ -5,7 +5,7 @@ module AgentRelay
     class AskForClarificationPrompt < WorkflowPrompt
       prompt_name "ask_for_clarification"
       title "Ask For Clarification"
-      description "Guide for requesting missing context on an existing work item."
+      description "Ask a precise question on a work item and block it only when the answer is required to proceed."
       arguments [
         prompt_argument(:work_item_id, "Work item that needs more information."),
       ]
@@ -21,7 +21,9 @@ module AgentRelay
             Call `add_comment` with the specific question, the decision you need, and any implementation context that will help the responder.
             Use structured `metadata` when it helps label the comment, for example `kind: clarification`.
             If the missing answer prevents forward progress, call `update_work_item` to move the item to `blocked`.
+            If the question is helpful but not blocking, leave the current status unchanged.
             Once the answer arrives, use the same resources to re-check context before continuing.
+            Done when the clarification comment names the missing decision, why it matters, and whether the item is blocked.
             #{repo_local_reminder}
           TEXT
         )

@@ -65,12 +65,12 @@ All MCP resources return JSON text with MIME type `application/json`.
 
 ## MCP Prompts
 
-- `pick_next_work_item`: inspect pending work, choose a suitable item, and claim it.
-- `handoff_to_service`: create a child dependency item and leave a parent handoff note.
-- `ask_for_clarification`: ask for missing context and block the work item when needed.
-- `resolve_work_item`: record structured resolution details and mark the item resolved.
-- `create_dependency_request`: create a dependency child item for another service.
-- `summarize_work_item`: summarize the current state, history, and next action for one work item.
+- `pick_next_work_item`: inspect pending work, choose the best actionable item, and claim it.
+- `handoff_to_service`: create a tracked child work item when another service must take over part of the request.
+- `ask_for_clarification`: ask a precise question and block the item only when the answer is required to proceed.
+- `resolve_work_item`: record outcome, validation, and follow-up context before marking the item resolved.
+- `create_dependency_request`: create a clear child dependency request with enough context for another service to act.
+- `summarize_work_item`: summarize state, history, blockers, dependencies, validation, and next action.
 
 Prompts reference the existing MCP tools and resources instead of executing actions directly.
 

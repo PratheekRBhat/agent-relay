@@ -192,6 +192,8 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     pick_next = prompts.find { |prompt| prompt["name"] == "pick_next_work_item" }
     handoff = prompts.find { |prompt| prompt["name"] == "handoff_to_service" }
 
+    assert_includes pick_next["description"], "best actionable item"
+    assert_includes handoff["description"], "tracked child work item"
     assert_nil pick_next["arguments"]
     assert_equal ["work_item_id", "target_service"], handoff.fetch("arguments").map { |argument| argument["name"] }
   end
@@ -208,25 +210,59 @@ class McpToolsTest < ActionDispatch::IntegrationTest
       name: "resolve_work_item",
       arguments: { work_item_id: "work-123" },
     )
+    clarification_prompt = call_mcp(
+      "prompts/get",
+      name: "ask_for_clarification",
+      arguments: { work_item_id: "work-123" },
+    )
+    dependency_prompt = call_mcp(
+      "prompts/get",
+      name: "create_dependency_request",
+      arguments: { work_item_id: "work-123", owner_service: "data-forge" },
+    )
+    summary_prompt = call_mcp(
+      "prompts/get",
+      name: "summarize_work_item",
+      arguments: { work_item_id: "work-123" },
+    )
 
     pick_next_text = prompt_text(pick_next_prompt)
     handoff_text = prompt_text(handoff_prompt)
     resolve_text = prompt_text(resolve_prompt)
+    clarification_text = prompt_text(clarification_prompt)
+    dependency_text = prompt_text(dependency_prompt)
+    summary_text = prompt_text(summary_prompt)
 
     assert_includes pick_next_text, "agent-relay://work-items/pending"
+    assert_includes pick_next_text, "lower `priority` numbers first"
     assert_includes pick_next_text, "claim_work_item"
+    assert_includes pick_next_text, "Done when one actionable item is claimed"
     assert_includes pick_next_text, "repo-local skills"
 
     assert_includes handoff_text, "create_work_item"
     assert_includes handoff_text, "parent_id"
+    assert_includes handoff_text, "parent work item's `owner_service`"
     assert_includes handoff_text, "owner_service` to `data-forge"
+    assert_includes handoff_text, "required_outcome"
     assert_includes handoff_text, "add_comment"
     assert_includes handoff_text, "repo-local skills"
+
+    assert_includes clarification_text, "If the question is helpful but not blocking, leave the current status unchanged."
+    assert_includes clarification_text, "Done when the clarification comment names the missing decision"
+
+    assert_includes dependency_text, "item_type: dependency"
+    assert_includes dependency_text, "acceptance_criteria"
+    assert_includes dependency_text, "actual blocking state"
 
     assert_includes resolve_text, "update_work_item"
     assert_includes resolve_text, "status: resolved"
     assert_includes resolve_text, "resolution"
+    assert_includes resolve_text, "validation"
     assert_includes resolve_text, "add_comment"
+
+    assert_includes summary_text, "Current state"
+    assert_includes summary_text, "Validation or evidence"
+    assert_includes summary_text, "who should act next"
   end
 
   test "returns mcp tool errors for invalid records" do
