@@ -16,6 +16,7 @@ Do not use it for a one-agent change that can be completed directly in the curre
 - Keep cross-service work out of chat memory.
 - Make ownership explicit with `requester_service` and `owner_service`.
 - Preserve clarification and implementation context as comments.
+- Force implementation-time surprises into visible comments instead of private guesses.
 - Preserve state changes as events.
 - Let each service agent pick up only the work meant for it.
 
@@ -62,7 +63,10 @@ Use MCP prompts when you want the server's workflow guidance:
 2. Read the item, comments, and events before acting.
 3. Claim the item with `claim_work_item` before implementation.
 4. Add comments for clarification, decisions, handoffs, or useful context.
-5. Create a child work item when another service must act.
-6. Resolve the item only after recording what changed and how it was validated.
+5. Stop and add a comment when implementation reality conflicts with the plan.
+6. Create a child work item when another service must act.
+7. Resolve the item only after recording what changed and how it was validated.
+
+Escalate instead of improvising when code behavior, validation output, data shape, or repo conventions contradict the work item plan.
 
 Always follow the target repo's local skills, docs, and validation commands for the actual code change.

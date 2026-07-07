@@ -19,7 +19,8 @@ module AgentRelay
             Read `agent-relay://work-items/#{work_item_id}` first so the question stays tied to the current request.
             Review `agent-relay://work-items/#{work_item_id}/comments` and `agent-relay://work-items/#{work_item_id}/events` to avoid asking for context that is already recorded.
             Call `add_comment` with the specific question, the decision you need, and any implementation context that will help the responder.
-            Use structured `metadata` when it helps label the comment, for example `kind: clarification`.
+            Use structured `metadata` when it helps label the comment, for example `kind: clarification` or `kind: escalation`.
+            Escalate instead of guessing when code behavior, validation output, data shape, or repo conventions contradict the work item plan.
             If the missing answer prevents forward progress, call `update_work_item` to move the item to `blocked`.
             If the question is helpful but not blocking, leave the current status unchanged.
             Once the answer arrives, use the same resources to re-check context before continuing.

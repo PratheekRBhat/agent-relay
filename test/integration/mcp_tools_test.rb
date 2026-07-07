@@ -18,7 +18,7 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     assert_equal "pending", create["status"]
     assert_equal "clientdeck", WorkItemEvent.last.actor_service
 
-    list = call_tool("list_work_items", owner_service: "nirikshana", status: "pending")
+    list = call_tool("list_work_items", owner_service: "nirikshana", status: "pending").fetch("work_items")
     assert_includes list.map { |item| item["id"] }, work_item_id
 
     claim = call_tool("claim_work_item", id: work_item_id, owner_service: "nirikshana")
@@ -46,10 +46,10 @@ class McpToolsTest < ActionDispatch::IntegrationTest
 
     assert_equal work_item_id, comment["work_item_id"]
 
-    comments = call_tool("list_comments", work_item_id: work_item_id)
+    comments = call_tool("list_comments", work_item_id: work_item_id).fetch("comments")
     assert_equal [comment["id"]], comments.map { |item| item["id"] }
 
-    events = call_tool("list_events", work_item_id: work_item_id)
+    events = call_tool("list_events", work_item_id: work_item_id).fetch("events")
     assert_equal ["created", "updated", "updated"], events.map { |event| event["event_type"] }
   end
 
@@ -238,6 +238,7 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     assert_includes pick_next_text, "claim_work_item"
     assert_includes pick_next_text, "Done when one actionable item is claimed"
     assert_includes pick_next_text, "repo-local skills"
+    assert_includes pick_next_text, "ask for a decision instead of improvising"
 
     assert_includes handoff_text, "create_work_item"
     assert_includes handoff_text, "parent_id"
@@ -248,6 +249,7 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     assert_includes handoff_text, "repo-local skills"
 
     assert_includes clarification_text, "If the question is helpful but not blocking, leave the current status unchanged."
+    assert_includes clarification_text, "Escalate instead of guessing"
     assert_includes clarification_text, "Done when the clarification comment names the missing decision"
 
     assert_includes dependency_text, "item_type: dependency"

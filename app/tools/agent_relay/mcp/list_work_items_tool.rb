@@ -9,7 +9,7 @@ module AgentRelay
 
       tool_name "list_work_items"
       title "List Work Items"
-      description "Use to find work items to pick up or inspect. Returns newest work items first. Filters are exact matches and can be combined."
+      description "Use to find work items to pick up or inspect. Returns { work_items: [...] } newest first. Filters are exact matches and can be combined."
       input_schema(
         properties: {
           owner_service: { type: "string", description: "Only return items assigned to this service." },
@@ -24,7 +24,7 @@ module AgentRelay
 
       def self.call(server_context:, **filters)
         scope = ordered_work_items(WorkItem.where(filters.slice(*FILTERS).compact_blank))
-        json_response(scope.map { |work_item| work_item_json(work_item) })
+        json_response(work_items: scope.map { |work_item| work_item_json(work_item) })
       end
     end
   end

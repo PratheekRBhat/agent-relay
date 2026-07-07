@@ -76,12 +76,12 @@ Repo-local skills and docs still own service-specific implementation rules, test
 ## MCP Tools
 
 - `create_work_item`: create a work item for another service and record a `created` event.
-- `list_work_items`: list newest work items first with optional exact filters.
+- `list_work_items`: list newest work items first with optional exact filters. Returns `{ "work_items": [...] }`.
 - `claim_work_item`: assign a work item to a service and move it to `in_progress`.
 - `update_work_item`: update supplied fields and record an `updated` event.
 - `add_comment`: add a clarification, answer, or context note to a work item.
-- `list_comments`: list comments for a work item oldest first.
-- `list_events`: list audit events for a work item oldest first.
+- `list_comments`: list comments for a work item oldest first. Returns `{ "comments": [...] }`.
+- `list_events`: list audit events for a work item oldest first. Returns `{ "events": [...] }`.
 - `ping_tool`: check that the MCP server is reachable.
 
 ## MCP Resources

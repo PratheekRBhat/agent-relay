@@ -7,7 +7,7 @@ module AgentRelay
 
       tool_name "list_events"
       title "List Events"
-      description "Use to read audit history for a work item. Returns events oldest first. Events are created by work item actions and are not writable through MCP."
+      description "Use to read audit history for a work item. Returns { events: [...] } oldest first. Events are created by work item actions and are not writable through MCP."
       input_schema(
         properties: {
           work_item_id: { type: "string", description: "Work item whose audit events should be returned." },
@@ -18,7 +18,7 @@ module AgentRelay
 
       def self.call(work_item_id:, server_context:)
         events = ordered_events(WorkItem.find(work_item_id))
-        json_response(events.map { |event| event_json(event) })
+        json_response(events: events.map { |event| event_json(event) })
       rescue ActiveRecord::RecordNotFound => e
         record_not_found_response(e)
       end

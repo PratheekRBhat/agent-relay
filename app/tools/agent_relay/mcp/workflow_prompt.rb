@@ -3,7 +3,7 @@
 module AgentRelay
   module Mcp
     class WorkflowPrompt < MCP::Prompt
-      REPO_LOCAL_REMINDER = "Follow repo-local skills, docs, and validation commands for service-specific implementation details."
+      REPO_LOCAL_REMINDER = "Follow repo-local skills, docs, and validation commands for service-specific implementation details. If implementation reality conflicts with the work item plan, stop and use `add_comment` to ask for a decision instead of improvising."
 
       class << self
         def prompt_result(description:, body:)
