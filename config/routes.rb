@@ -10,6 +10,8 @@ require Rails.root.join("app/tools/agent_relay/mcp/list_events_tool")
 require Rails.root.join("app/tools/agent_relay/mcp/server")
 
 Rails.application.routes.draw do
+  root "board#index"
+
   mount AgentRelay::Mcp::Server.transport => "/mcp"
   resources :work_items do
     post :claim, on: :member

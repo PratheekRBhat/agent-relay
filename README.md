@@ -29,6 +29,14 @@ MCP endpoint:
 http://127.0.0.1:4020/mcp
 ```
 
+Web board UI:
+
+```text
+http://127.0.0.1:4020/
+```
+
+The first web UI is intentionally local and lightweight. It shows work items grouped by status, selected item details, comments, events, and basic manual actions for adding comments, claiming work, blocking work, and resolving work. It is served by the existing Rails process and does not require a separate frontend server.
+
 ## MCP Client Setup
 
 Start Agent Relay first:

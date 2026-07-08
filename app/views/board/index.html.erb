@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Agent Relay Board</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0c0d10;
+        --panel: #16181d;
+        --panel-strong: #20252d;
+        --text: #eef2f6;
+        --muted: #8b97a3;
+        --line: #2a313b;
+        --line-soft: #222831;
+        --accent: #8bd3ff;
+        --accent-strong: #34a8eb;
+        --warn: #f5c16c;
+        --ok: #8fdfaf;
+        --danger: #ff9b9b;
+
+        --pending: #f5c16c;
+        --in_progress: #8bd3ff;
+        --blocked: #ff9b9b;
+        --resolved: #8fdfaf;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background:
+          radial-gradient(1200px 600px at top left, rgba(52, 168, 235, 0.08), transparent 60%),
+          radial-gradient(900px 500px at top right, rgba(143, 223, 175, 0.05), transparent 55%),
+          var(--bg);
+        background-attachment: fixed;
+        color: var(--text);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      button,
+      input,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        border: 1px solid var(--line);
+        border-radius: 0.7rem;
+        background: var(--panel-strong);
+        color: var(--text);
+        cursor: pointer;
+        font-weight: 600;
+        padding: 0.6rem 0.8rem;
+        transition: border-color 0.15s ease, background 0.15s ease, transform 0.05s ease;
+      }
+
+      button:hover,
+      button:focus-visible {
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 12%, var(--panel-strong));
+      }
+
+      button:active {
+        transform: translateY(1px);
+      }
+
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 0.7rem;
+        background: #0d0f12;
+        color: var(--text);
+        padding: 0.7rem 0.8rem;
+      }
+
+      textarea {
+        min-height: 7rem;
+        resize: vertical;
+      }
+
+      pre {
+        overflow: auto;
+        margin: 0;
+        border: 1px solid var(--line);
+        border-radius: 0.7rem;
+        background: #0d0f12;
+        color: #dce7ef;
+        padding: 0.8rem;
+        white-space: pre-wrap;
+      }
+
+      .shell {
+        min-height: 100vh;
+        padding: 1rem;
+      }
+
+      .masthead,
+      .detail,
+      .lane,
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        background: color-mix(in srgb, var(--panel) 92%, transparent);
+        box-shadow: 0 1.2rem 4rem rgba(0, 0, 0, 0.24);
+      }
+
+      .masthead {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        padding: 1.25rem 1.4rem;
+        background:
+          linear-gradient(180deg, rgba(52, 168, 235, 0.06), transparent),
+          color-mix(in srgb, var(--panel) 92%, transparent);
+      }
+
+      .masthead h1 {
+        font-size: 1.6rem;
+        letter-spacing: -0.02em;
+      }
+
+      .masthead h1,
+      .detail h2,
+      .lane h2,
+      .panel h3 {
+        margin: 0;
+      }
+
+      .masthead p,
+      .empty,
+      .muted {
+        color: var(--muted);
+      }
+
+      .masthead p {
+        margin: 0.35rem 0 0;
+        max-width: 34rem;
+      }
+
+      .masthead-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-shrink: 0;
+        color: var(--muted);
+        font-size: 0.82rem;
+        white-space: nowrap;
+      }
+
+      .masthead-meta .dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 999px;
+        background: var(--ok);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent);
+      }
+
+      .board {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+      }
+
+      .lane {
+        min-height: 19rem;
+        padding: 0.85rem;
+      }
+
+      .lane header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 0.85rem;
+        padding-bottom: 0.7rem;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .lane h2 {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-size: 1.05rem;
+        letter-spacing: -0.01em;
+      }
+
+      .lane h2::before {
+        content: "";
+        width: 0.6rem;
+        height: 0.6rem;
+        border-radius: 999px;
+        background: var(--lane-color, var(--muted));
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--lane-color, var(--muted)) 20%, transparent);
+      }
+
+      .count,
+      .pill {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        padding: 0.32rem 0.55rem;
+      }
+
+      .count {
+        font-weight: 600;
+        color: var(--lane-color, var(--muted));
+        border-color: color-mix(in srgb, var(--lane-color, var(--line)) 40%, var(--line));
+        background: color-mix(in srgb, var(--lane-color, transparent) 10%, transparent);
+      }
+
+      .cards {
+        display: grid;
+        gap: 0.7rem;
+      }
+
+      .card {
+        position: relative;
+        width: 100%;
+        border-radius: 0.9rem;
+        padding: 0.8rem 0.85rem 0.8rem 1rem;
+        text-align: left;
+        font-weight: 400;
+        overflow: hidden;
+        transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: var(--lane-color, var(--muted));
+        opacity: 0.7;
+      }
+
+      .card:hover {
+        transform: translateY(-2px);
+        border-color: color-mix(in srgb, var(--lane-color, var(--accent)) 50%, var(--line));
+        box-shadow: 0 0.6rem 1.6rem rgba(0, 0, 0, 0.35);
+      }
+
+      .card[aria-current="true"] {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent-strong) inset;
+      }
+
+      .card[aria-current="true"]::before {
+        opacity: 1;
+        width: 4px;
+      }
+
+      .card-title {
+        display: block;
+        margin-bottom: 0.6rem;
+        font-weight: 650;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+      }
+
+      .card-meta,
+      .field-grid {
+        display: grid;
+        gap: 0.4rem;
+      }
+
+      .card-meta {
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .card-route {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.78rem;
+        color: color-mix(in srgb, var(--text) 75%, var(--muted));
+      }
+
+      .card-route .arrow {
+        color: var(--muted);
+        opacity: 0.7;
+      }
+
+      .card-tags {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 0.15rem;
+      }
+
+      .prio {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0.2rem 0.5rem;
+        font-size: 0.72rem;
+        font-weight: 600;
+        line-height: 1;
+        color: var(--prio-color, var(--muted));
+        border-color: color-mix(in srgb, var(--prio-color, var(--line)) 40%, var(--line));
+        background: color-mix(in srgb, var(--prio-color, transparent) 10%, transparent);
+      }
+
+      .tag {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0.2rem 0.5rem;
+        font-size: 0.72rem;
+        line-height: 1;
+        color: var(--muted);
+      }
+
+      .card-time {
+        font-size: 0.76rem;
+        color: color-mix(in srgb, var(--muted) 80%, transparent);
+      }
+
+      .empty {
+        margin: 0;
+        padding: 1.4rem 0.5rem;
+        text-align: center;
+        font-size: 0.88rem;
+      }
+
+      .modal[hidden] {
+        display: none;
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+
+      .modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(6, 8, 11, 0.62);
+        backdrop-filter: blur(3px);
+        animation: fade-in 0.15s ease;
+      }
+
+      .modal-dialog {
+        position: relative;
+        width: min(58rem, 100%);
+        max-height: 88vh;
+        display: flex;
+        animation: pop-in 0.16s ease;
+      }
+
+      .modal-close {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        padding: 0;
+        border-radius: 0.6rem;
+        font-size: 1.2rem;
+        line-height: 1;
+        color: var(--muted);
+      }
+
+      @keyframes fade-in {
+        from { opacity: 0; }
+      }
+
+      @keyframes pop-in {
+        from { opacity: 0; transform: translateY(0.6rem) scale(0.985); }
+      }
+
+      .detail {
+        flex: 1;
+        min-width: 0;
+        overflow: auto;
+        padding: 1.6rem 1.75rem;
+      }
+
+      .detail-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        padding-right: 2.25rem;
+        padding-bottom: 1.15rem;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .detail-header h2 {
+        font-size: 1.15rem;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+      }
+
+      .detail-header .pill {
+        flex-shrink: 0;
+        text-transform: capitalize;
+        font-weight: 600;
+        color: var(--lane-color, var(--muted));
+        border-color: color-mix(in srgb, var(--lane-color, var(--line)) 45%, var(--line));
+        background: color-mix(in srgb, var(--lane-color, transparent) 12%, transparent);
+      }
+
+      .panel {
+        margin-top: 1.6rem;
+        padding: 1.1rem 1.15rem;
+      }
+
+      .panel h3 {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 0.7rem;
+      }
+
+      .field-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.7rem;
+      }
+
+      .field {
+        border: 1px solid var(--line);
+        border-radius: 0.7rem;
+        background: #12151a;
+        padding: 0.65rem;
+      }
+
+      .label {
+        display: block;
+        color: var(--muted);
+        font-size: 0.74rem;
+        letter-spacing: 0.04em;
+        margin-bottom: 0.25rem;
+        text-transform: uppercase;
+      }
+
+      .description {
+        line-height: 1.5;
+        white-space: pre-wrap;
+      }
+
+      .action-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.65rem;
+      }
+
+      .action-grid .wide {
+        grid-column: 1 / -1;
+      }
+
+      .danger {
+        border-color: color-mix(in srgb, var(--danger) 55%, var(--line));
+      }
+
+      .ok {
+        border-color: color-mix(in srgb, var(--ok) 55%, var(--line));
+      }
+
+      .feed {
+        display: grid;
+        gap: 0.65rem;
+        margin-top: 0.7rem;
+      }
+
+      .feed-item {
+        border: 1px solid var(--line);
+        border-radius: 0.7rem;
+        background: #12151a;
+        padding: 0.7rem;
+      }
+
+      .feed-item p {
+        margin: 0.45rem 0 0;
+        white-space: pre-wrap;
+      }
+
+      .status-line {
+        min-height: 1.1rem;
+        color: var(--muted);
+        font-size: 0.82rem;
+        transition: color 0.2s ease;
+      }
+
+      .status-line[data-tone="error"] {
+        color: var(--danger);
+      }
+
+      @media (max-width: 1180px) {
+        .board {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 820px) {
+        .board {
+          grid-template-columns: 1fr;
+        }
+
+        .shell {
+          padding: 0.7rem;
+        }
+
+        .modal {
+          padding: 0.75rem;
+        }
+
+        .field-grid,
+        .action-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="masthead">
+        <div>
+          <h1>Agent Relay Board</h1>
+          <p>Local visibility for work items, comments, events, and first-pass manual actions.</p>
+        </div>
+        <div class="masthead-meta">
+          <span class="dot"></span>
+          <span class="status-line" data-status-line></span>
+        </div>
+      </header>
+
+      <section class="board" data-board aria-live="polite"></section>
+    </main>
+
+    <div class="modal" data-modal hidden>
+      <div class="modal-backdrop" data-modal-backdrop></div>
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-label="Work item detail">
+        <button class="modal-close" type="button" data-modal-close aria-label="Close">&times;</button>
+        <aside class="detail" data-detail></aside>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const STATUSES = [
+          ["pending", "Pending"],
+          ["in_progress", "In Progress"],
+          ["blocked", "Blocked"],
+          ["resolved", "Resolved"],
+        ];
+        const DEFAULT_ACTOR = "web-ui";
+        const state = {
+          items: [],
+          selectedId: null,
+          selectedItem: null,
+          comments: [],
+          events: [],
+        };
+
+        const board = document.querySelector("[data-board]");
+        const detail = document.querySelector("[data-detail]");
+        const statusLine = document.querySelector("[data-status-line]");
+        const modal = document.querySelector("[data-modal]");
+
+        const PRIORITY_COLORS = {
+          1: "var(--danger)",
+          2: "var(--warn)",
+          3: "var(--accent)",
+        };
+
+        const setMessage = (message = "", tone = "info") => {
+          statusLine.textContent = message;
+          statusLine.dataset.tone = tone;
+        };
+
+        const openModal = () => {
+          modal.hidden = false;
+          document.body.style.overflow = "hidden";
+          modal.querySelector("[data-modal-close]").focus();
+        };
+
+        const closeModal = () => {
+          if (modal.hidden) return;
+          modal.hidden = true;
+          document.body.style.overflow = "";
+          state.selectedId = null;
+          state.selectedItem = null;
+          renderBoard();
+        };
+
+        const request = async (path, options = {}) => {
+          const response = await fetch(path, {
+            headers: {
+              Accept: "application/json",
+              ...(options.body ? { "Content-Type": "application/json" } : {}),
+            },
+            ...options,
+          });
+          const text = await response.text();
+          let body = null;
+          if (text) {
+            try {
+              body = JSON.parse(text);
+            } catch (_error) {
+              body = { message: text };
+            }
+          }
+
+          if (!response.ok) {
+            const message = body?.message || body?.error || JSON.stringify(body) || response.statusText;
+            throw new Error(message);
+          }
+
+          return body;
+        };
+
+        const node = (tag, className, text) => {
+          const element = document.createElement(tag);
+          if (className) element.className = className;
+          if (text !== undefined) element.textContent = text;
+          return element;
+        };
+
+        const formatTime = (value) => {
+          if (!value) return "unknown";
+          const date = new Date(value);
+          if (Number.isNaN(date.getTime())) return value;
+          return date.toLocaleString();
+        };
+
+        const jsonText = (value) => JSON.stringify(value || {}, null, 2);
+
+        const addField = (container, label, value) => {
+          const field = node("div", "field");
+          field.append(node("span", "label", label));
+          field.append(document.createTextNode(value || "none"));
+          container.append(field);
+        };
+
+        const renderBoard = () => {
+          board.replaceChildren();
+
+          STATUSES.forEach(([status, label]) => {
+            const items = state.items.filter((item) => item.status === status);
+            const lane = node("section", "lane");
+            lane.style.setProperty("--lane-color", `var(--${status})`);
+
+            const header = node("header");
+            header.append(node("h2", null, label));
+            header.append(node("span", "count", String(items.length)));
+            lane.append(header);
+
+            const cards = node("div", "cards");
+            if (items.length === 0) {
+              cards.append(node("p", "empty", "No work items."));
+            }
+
+            items.forEach((item) => {
+              const card = node("button", "card");
+              card.type = "button";
+              card.dataset.id = item.id;
+              card.style.setProperty("--lane-color", `var(--${status})`);
+              card.setAttribute("aria-current", item.id === state.selectedId ? "true" : "false");
+              card.append(node("span", "card-title", item.title));
+
+              const meta = node("span", "card-meta");
+
+              const route = node("span", "card-route");
+              route.append(node("span", null, item.requester_service));
+              route.append(node("span", "arrow", "->"));
+              route.append(node("span", null, item.owner_service));
+              meta.append(route);
+
+              const tags = node("span", "card-tags");
+              const prio = node("span", "prio", `P${item.priority}`);
+              prio.style.setProperty("--prio-color", PRIORITY_COLORS[item.priority] || "var(--muted)");
+              tags.append(prio);
+              tags.append(node("span", "tag", item.item_type));
+              meta.append(tags);
+
+              meta.append(node("span", "card-time", `Updated ${formatTime(item.updated_at)}`));
+              card.append(meta);
+
+              card.addEventListener("click", () => selectItem(item.id));
+              cards.append(card);
+            });
+
+            lane.append(cards);
+            board.append(lane);
+          });
+        };
+
+        const renderFeed = (title, items, renderer) => {
+          const panel = node("section", "panel");
+          panel.append(node("h3", null, title));
+          const feed = node("div", "feed");
+
+          if (items.length === 0) {
+            feed.append(node("p", "empty", "Nothing recorded yet."));
+          }
+
+          items.forEach((item) => feed.append(renderer(item)));
+          panel.append(feed);
+          return panel;
+        };
+
+        const renderActions = (item) => {
+          const panel = node("section", "panel");
+          panel.append(node("h3", null, "Actions and comments"));
+
+          const grid = node("div", "action-grid");
+          const actor = node("input");
+          actor.placeholder = "Actor service";
+          actor.value = item.owner_service || DEFAULT_ACTOR;
+          const owner = node("input");
+          owner.placeholder = "Owner service for claim";
+          owner.value = item.owner_service || "";
+
+          const claimButton = node("button", null, "Claim");
+          claimButton.type = "button";
+          claimButton.addEventListener("click", () => claimItem(item.id, owner.value, actor.value));
+
+          const blockButton = node("button", "danger", "Block");
+          blockButton.type = "button";
+          blockButton.addEventListener("click", () => updateStatus(item.id, "blocked", actor.value));
+
+          const resolveButton = node("button", "ok", "Resolve");
+          resolveButton.type = "button";
+          resolveButton.addEventListener("click", () => updateStatus(item.id, "resolved", actor.value));
+
+          const comment = node("textarea");
+          comment.className = "wide";
+          comment.placeholder = "Add clarification, decision, escalation, or implementation discovery.";
+          const commentButton = node("button", "wide", "Add Comment");
+          commentButton.type = "button";
+          commentButton.addEventListener("click", () => addComment(item.id, actor.value, comment));
+
+          grid.append(actor, owner, claimButton, blockButton, resolveButton, comment, commentButton);
+          panel.append(grid);
+          return panel;
+        };
+
+        const renderDetail = () => {
+          detail.replaceChildren();
+
+          if (!state.selectedItem) {
+            detail.append(node("p", "empty", "Select a work item to inspect details, comments, events, and actions."));
+            return;
+          }
+
+          const item = state.selectedItem;
+          const header = node("header", "detail-header");
+          header.append(node("h2", null, item.title));
+          const statusPill = node("span", "pill", item.status.replace(/_/g, " "));
+          statusPill.style.setProperty("--lane-color", `var(--${item.status})`);
+          header.append(statusPill);
+          detail.append(header);
+
+          const fields = node("section", "field-grid");
+          addField(fields, "Requester", item.requester_service);
+          addField(fields, "Owner", item.owner_service);
+          addField(fields, "Priority", String(item.priority));
+          addField(fields, "Type", item.item_type);
+          addField(fields, "Updated", formatTime(item.updated_at));
+          addField(fields, "ID", item.id);
+          detail.append(fields);
+
+          const description = node("section", "panel");
+          description.append(node("h3", null, "Description"));
+          description.append(node("p", "description", item.description));
+          detail.append(description);
+
+          const payload = node("section", "panel");
+          payload.append(node("h3", null, "Payload"));
+          payload.append(node("pre", null, jsonText(item.payload)));
+          detail.append(payload);
+
+          const resolution = node("section", "panel");
+          resolution.append(node("h3", null, "Resolution"));
+          resolution.append(node("pre", null, jsonText(item.resolution)));
+          detail.append(resolution);
+
+          detail.append(renderActions(item));
+          detail.append(renderFeed("Comments", state.comments, (comment) => {
+            const row = node("article", "feed-item");
+            row.append(node("strong", null, comment.actor_service || "unknown"));
+            row.append(node("span", "muted", ` / ${formatTime(comment.created_at)}`));
+            row.append(node("p", null, comment.body));
+            return row;
+          }));
+          detail.append(renderFeed("Events", state.events, (event) => {
+            const row = node("article", "feed-item");
+            row.append(node("strong", null, event.event_type || "event"));
+            row.append(node("span", "muted", ` / ${event.actor_service || "unknown"} / ${formatTime(event.created_at)}`));
+            row.append(node("pre", null, jsonText(event.payload)));
+            return row;
+          }));
+        };
+
+        const loadBoard = async () => {
+          setMessage("Loading board...");
+          state.items = await request("/work_items");
+          renderBoard();
+          setMessage(`Loaded ${state.items.length} work items.`);
+        };
+
+        const refreshSelected = async () => {
+          if (!state.selectedId) return;
+          const [item, comments, events] = await Promise.all([
+            request(`/work_items/${state.selectedId}`),
+            request(`/work_items/${state.selectedId}/comments`),
+            request(`/work_items/${state.selectedId}/events`),
+          ]);
+          state.selectedItem = item;
+          state.comments = comments;
+          state.events = events;
+          renderDetail();
+          renderBoard();
+        };
+
+        const selectItem = async (id) => {
+          state.selectedId = id;
+          detail.replaceChildren(node("p", "empty", "Loading work item..."));
+          openModal();
+          renderBoard();
+          setMessage("Loading work item context...");
+          await refreshSelected();
+          setMessage("Work item context loaded.");
+        };
+
+        const claimItem = async (id, ownerService, actorService) => {
+          if (!ownerService.trim()) {
+            setMessage("Owner service is required to claim an item.");
+            return;
+          }
+          await request(`/work_items/${id}/claim`, {
+            method: "POST",
+            body: JSON.stringify({ owner_service: ownerService.trim(), actor_service: actorService.trim() || ownerService.trim() }),
+          });
+          await loadBoard();
+          await refreshSelected();
+          setMessage("Work item claimed.");
+        };
+
+        const updateStatus = async (id, status, actorService) => {
+          await request(`/work_items/${id}`, {
+            method: "PATCH",
+            body: JSON.stringify({ actor_service: actorService.trim() || DEFAULT_ACTOR, work_item: { status } }),
+          });
+          await loadBoard();
+          await refreshSelected();
+          setMessage(`Work item marked ${status}.`);
+        };
+
+        const addComment = async (id, actorService, textarea) => {
+          const body = textarea.value.trim();
+          if (!body) {
+            setMessage("Comment body is required.");
+            return;
+          }
+          await request(`/work_items/${id}/comments`, {
+            method: "POST",
+            body: JSON.stringify({ comment: { actor_service: actorService.trim() || DEFAULT_ACTOR, body } }),
+          });
+          textarea.value = "";
+          await refreshSelected();
+          setMessage("Comment added.");
+        };
+
+        modal.querySelector("[data-modal-close]").addEventListener("click", closeModal);
+        modal.querySelector("[data-modal-backdrop]").addEventListener("click", closeModal);
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") closeModal();
+        });
+
+        loadBoard().catch((error) => setMessage(error.message, "error"));
+      })();
+    </script>
+  </body>
+</html>
